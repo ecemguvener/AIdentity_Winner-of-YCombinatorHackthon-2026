@@ -55,20 +55,21 @@ export function registerAccountRoutes(
     if (!ObjectId.isValid(params.exportId)) {
       throw new ApiError(404, "not_found", "export not found");
     }
-    const exportRow = await collections.accountExports.findOne({
-      _id: new ObjectId(params.exportId),
-      tokenHash: hashSessionToken(query.token, config.SESSION_SECRET),
-      status: "ready",
-      expiresAt: { $gt: new Date() }
-    });
+    const now = new Date();
+    const exportRow = await collections.accountExports.findOneAndUpdate(
+      {
+        _id: new ObjectId(params.exportId),
+        tokenHash: hashSessionToken(query.token, config.SESSION_SECRET),
+        status: "ready",
+        expiresAt: { $gt: now }
+      },
+      { $set: { status: "downloaded", downloadedAt: now, updatedAt: now } },
+      { returnDocument: "before" }
+    );
     if (!exportRow?.downloadPath) {
       throw new ApiError(404, "not_found", "export not found");
     }
     const archive = await fs.readFile(exportRow.downloadPath);
-    await collections.accountExports.updateOne(
-      { _id: exportRow._id },
-      { $set: { status: "downloaded", downloadedAt: new Date(), updatedAt: new Date() } }
-    );
     reply.header("content-type", "application/zip");
     reply.header("content-disposition", `attachment; filename="barkan-export-${exportRow._id.toHexString()}.zip"`);
     return archive;
