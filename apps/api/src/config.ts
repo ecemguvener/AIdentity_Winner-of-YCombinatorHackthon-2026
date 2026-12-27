@@ -61,7 +61,8 @@ const rawEnvironmentSchema = z.object({
   RETENTION_EXPIRED_PAYLOAD_DAYS: z.coerce.number().int().positive().default(90),
   RETENTION_AUDIT_LOG_DAYS: z.coerce.number().int().positive().default(730),
   RETENTION_TOMBSTONE_DAYS: z.coerce.number().int().positive().default(30),
-  API_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300)
+  API_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
+  OPS_ADMIN_EMAILS: optionalNonEmptyStringSchema
 });
 
 const environmentSchema = rawEnvironmentSchema.transform((environment) => {

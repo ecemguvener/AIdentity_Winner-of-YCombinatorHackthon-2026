@@ -308,6 +308,23 @@ export async function requireAuth(
   return { user };
 }
 
+export async function requireOpsAdmin(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  collections: Collections,
+  config: AppConfig
+): Promise<AuthContext> {
+  const authContext = await requireAuth(request, reply, collections, config);
+  const allowedEmails = (config.OPS_ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+  if (!allowedEmails.includes(authContext.user.email.toLowerCase())) {
+    throw new ApiError(403, "forbidden", "operator access required");
+  }
+  return authContext;
+}
+
 async function registerFailedLogin(collections: Collections, user: UserDocument): Promise<void> {
   const now = new Date();
   const firstFailedAt = user.loginFirstFailedAt && now.getTime() - user.loginFirstFailedAt.getTime() <= loginWindowMs
