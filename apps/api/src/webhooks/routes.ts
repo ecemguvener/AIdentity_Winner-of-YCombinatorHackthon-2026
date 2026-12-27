@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AppConfig } from "../config.js";
 import type { Collections, WebhookEventDocument } from "../db.js";
-import { requireAuth } from "../auth.js";
+import { requireOpsAdmin } from "../auth.js";
 import { AUDIT_ACTIONS, recordAudit } from "../audit.js";
 import { ingestResendReceivedEmail } from "../email-service.js";
 import { handleElevenLabsPostCall } from "../phone-post-call.js";
@@ -101,7 +101,7 @@ export function registerWebhookRoutes(app: FastifyInstance, collections: Collect
   // Ops visibility into the dead-letter queue (e.g. ?status=failed). Session
   // auth for now; owner-agnostic admin scoping lands in a later task.
   app.get("/api/v1/webhook-events", async (request, reply) => {
-    await requireAuth(request, reply, collections, config);
+    await requireOpsAdmin(request, reply, collections, config);
     const query = webhookEventsQuerySchema.parse(request.query ?? {});
     const events = await collections.webhookEvents
       .find({

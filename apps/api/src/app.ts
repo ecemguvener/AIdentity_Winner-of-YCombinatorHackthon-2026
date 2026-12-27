@@ -14,7 +14,7 @@ import { registerAccountRoutes } from "./account.js";
 import { registerApprovalRoutes } from "./approvals.js";
 import { registerAuditRoutes } from "./audit-routes.js";
 import { registerAuthRoutes } from "./auth.js";
-import { requireAuth } from "./auth.js";
+import { requireOpsAdmin } from "./auth.js";
 import { registerDashboardChatRoutes } from "./dashboard-chat.js";
 import { registerBillingRoutes, registerBillingStripeHandlers } from "./billing.js";
 import { registerUsageRoutes } from "./usage.js";
@@ -188,14 +188,14 @@ export async function buildApp(config: AppConfig, collections: Collections) {
   registerBillingStripeHandlers(collections);
   registerOpenApiRoutes(app, config);
   app.get("/api/v1/ops/email-domain", async (request, reply) => {
-    await requireAuth(request, reply, collections, config);
+    await requireOpsAdmin(request, reply, collections, config);
     const status = config.PROVIDER_MODE_EMAIL === "live"
       ? await ensureAgentDomain(config)
       : await getDomainStatus(config, mockMissingResendClient(config.EMAIL_AGENT_DOMAIN));
     return { domain: status };
   });
   app.get("/api/v1/ops/status", async (request, reply) => {
-    await requireAuth(request, reply, collections, config);
+    await requireOpsAdmin(request, reply, collections, config);
     const [emailDomainStatus, stripeWebhook, twilioNumbers] = await Promise.all([
       config.PROVIDER_MODE_EMAIL === "live"
         ? ensureAgentDomain(config)
