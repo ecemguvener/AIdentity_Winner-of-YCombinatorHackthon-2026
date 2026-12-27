@@ -103,7 +103,12 @@ export async function buildApp(config: AppConfig, collections: Collections) {
     }
   });
   await app.register(helmet, {
-    contentSecurityPolicy: false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'none'"],
+        frameAncestors: ["'none'"]
+      }
+    },
     frameguard: { action: "deny" },
     hsts: config.NODE_ENV === "production" ? undefined : false
   });
